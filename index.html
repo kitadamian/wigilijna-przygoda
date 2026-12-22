@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wigilijna Przygoda – Gra o Tradycjach Świątecznych</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.0/index.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.0.0/index.min.css">
+<style>
+:root{
+  --bg:#fff7ec;
+  --bg2:#ffffff;
+  --ink:#2b1d12;
+  --ink-soft:#5a4632;
+  --accent:#b91c1c;
+  --accent2:#d4a017;
+  --green:#1f6b3a;
+  --green2:#2e8b57;
+  --card:#fff;
+  --border:#e7d9c3;
+  --shadow:0 10px 30px rgba(60,30,10,.12);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#120a06;
+  --bg2:#1b120b;
+  --ink:#f5e9d4;
+  --ink-soft:#c9b89a;
+  --accent:#ef4444;
+  --accent2:#fbbf24;
+  --green:#34d399;
+  --green2:#10b981;
+  --card:#221710;
+  --border:#3a2a1c;
+  --shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Montserrat',system-ui,sans-serif;transition:background .3s,color .3s}
+body{min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Great Vibes','Montserrat',cursive;font-weight:400}
+h2,h3{font-family:'Montserrat',sans-serif;font-weight:700}
+
+/* Snow */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snowflake{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite;text-shadow:0 0 4px rgba(255,255,255,.5)}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
+/* Header */
+header{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,var(--accent),#7f1d1d);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Great Vibes',cursive;font-size:1.8rem}
+.logo svg{width:40px;height:40px}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.9rem;display:inline-flex;align-items:center;gap:6px;transition:all .2s;backdrop-filter:blur(10px)}
+.btn:hover{background:rgba(255,255,255,.25);transform:translateY(-1px)}
+.btn.primary{background:var(--accent2);color:#2b1d12;border-color:var(--accent2);font-weight:600}
+.btn.primary:hover{background:#e6b422}
+.btn.ghost{background:transparent}
+
+/* Nav */
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;gap:8px;overflow-x:auto;position:sticky;top:64px;z-index:90;backdrop-filter:blur(10px)}
+nav button{background:transparent;border:1px solid var(--border);color:var(--ink);padding:8px 16px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;font-size:.9rem;transition:all .2s}
+nav button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Main */
+main{max-width:1200px;margin:0 auto;padding:20px;position:relative;z-index:2}
+section{display:none;animation:fadeIn .4s}
+section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.hero{background:linear-gradient(135deg,var(--green),#0f4c2a);color:#fff;border-radius:var(--radius);padding:40px 30px;margin-bottom:30px;position:relative;overflow:hidden;text-align:center}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);margin:0 0 10px;text-shadow:2px 2px 8px rgba(0,0,0,.3)}
+.hero p{font-size:1.1rem;max-width:700px;margin:0 auto 20px;opacity:.95}
+.hero .ornaments{position:absolute;inset:0;pointer-events:none;opacity:.3}
+
+/* Cards */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.card:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(60,30,10,.2)}
+.card .icon{font-size:3rem;margin-bottom:10px;display:block}
+.card h3{margin:0 0 8px;color:var(--accent);font-size:1.4rem}
+.card p{color:var(--ink-soft);margin:0 0 15px;line-height:1.6}
+.card .tag{display:inline-block;background:var(--accent2);color:#2b1d12;padding:3px 10px;border-radius:10px;font-size:.75rem;font-weight:600;margin-right:4px}
+
+/* Games */
+.game-area{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.game-area h2{color:var(--accent);margin:0 0 20px;font-size:2rem}
+.score-bar{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:10px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.score-bar span{color:var(--accent2)}
+
+/* Tree game */
+.tree-wrap{display:flex;gap:20px;flex-wrap:wrap}
+.tree-canvas{flex:1;min-width:280px;min-height:400px;background:linear-gradient(180deg,#0f172a,#1e293b);border-radius:12px;position:relative;overflow:hidden;border:2px solid var(--border)}
+.tree-svg{width:100%;height:100%}
+.ornaments-palette{display:flex;flex-direction:column;gap:10px;min-width:120px}
+.ornament-btn{width:60px;height:60px;border-radius:50%;cursor:pointer;border:3px solid var(--border);transition:transform .2s;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:var(--card)}
+.ornament-btn:hover{transform:scale(1.1)}
+.ornament-btn.selected{border-color:var(--accent2);box-shadow:0 0 0 3px var(--accent2)}
+
+/* Cooking game */
+.kitchen{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.kitchen{grid-template-columns:1fr}}
+.pot{background:linear-gradient(180deg,#78350f,#451a03);border-radius:20px 20px 40px 40px;padding:20px;min-height:250px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;border:3px solid #291203}
+.ingredients{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px}
+.ingr{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:all .2s;font-size:2rem}
+.ingr:hover{background:var(--accent2);transform:scale(1.05)}
+.ingr.correct{background:#10b981;color:#fff}
+.ingr.wrong{background:#ef4444;color:#fff;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* Recipes */
+.search-box{position:relative;margin-bottom:20px}
+.search-box input{width:100%;padding:14px 20px 14px 48px;border:2px solid var(--border);border-radius:30px;font-size:1rem;background:var(--card);color:var(--ink);font-family:inherit;transition:border .2s}
+.search-box input:focus{outline:none;border-color:var(--accent)}
+.search-box svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:var(--ink-soft)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-chip{background:var(--card);border:1px solid var(--border);padding:6px 14px;border-radius:20px;cursor:pointer;font-size:.85rem;transition:all .2s}
+.filter-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.recipe{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:15px;box-shadow:var(--shadow)}
+.recipe h3{margin:0 0 6px;color:var(--green)}
+.recipe .meta{color:var(--ink-soft);font-size:.85rem;margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap}
+.recipe details{margin-top:10px}
+.recipe summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0}
+.recipe ol,.recipe ul{padding-left:20px;line-height:1.7}
+
+/* Traditions */
+.tradition-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tradition-tabs button{flex:1;min-width:140px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:inherit;transition:all .2s}
+.tradition-tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tradition-item{background:var(--card);border-left:4px solid var(--accent2);padding:16px 20px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:12px;box-shadow:var(--shadow)}
+.tradition-item h3{margin:0 0 6px;color:var(--accent);font-size:1.2rem}
+.tradition-item .country{display:inline-block;background:var(--green);color:#fff;padding:2px 10px;border-radius:10px;font-size:.75rem;margin-bottom:8px}
+.tradition-item p{margin:0;line-height:1.6;color:var(--ink-soft)}
+
+/* Curiosities */
+.curiosity{background:linear-gradient(135deg,var(--accent2),#f59e0b);color:#2b1d12;padding:20px;border-radius:var(--radius);margin-bottom:15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.curiosity::before{content:"💡";position:absolute;right:-10px;top:-10px;font-size:6rem;opacity:.15}
+.curiosity h3{margin:0 0 8px;color:#7f1d1d}
+.curiosity p{margin:0;line-height:1.6}
+.curiosity .source{font-size:.8rem;margin-top:10px;opacity:.7;font-style:italic}
+
+/* Resources */
+.resource{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;display:flex;gap:15px;align-items:center;transition:transform .2s}
+.resource:hover{transform:translateX(5px)}
+.resource .r-icon{font-size:2.5rem;flex-shrink:0}
+.resource h3{margin:0 0 4px;font-size:1.1rem}
+.resource p{margin:0 0 6px;color:var(--ink-soft);font-size:.9rem;line-height:1.5}
+.resource a{color:var(--accent);text-decoration:none;font-weight:600;font-size:.9rem}
+.resource a:hover{text-decoration:underline}
+
+/* Footer */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:30px 20px;margin-top:40px;text-align:center;color:var(--ink-soft)}
+footer a{color:var(--accent);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+.author-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;max-width:500px;margin:0 auto 20px;box-shadow:var(--shadow)}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(5px)}
+.modal.show{display:flex}
+.modal-content{background:var(--card);border-radius:var(--radius);padding:30px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:10px;right:10px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--ink)}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--green);color:#fff;padding:12px 24px;border-radius:30px;box-shadow:var(--shadow);z-index:2000;transition:transform .3s;font-weight:600}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:600px){
+  header{padding:10px 14px}
+  .logo{font-size:1.4rem}
+  .logo svg{width:32px;height:32px}
+  .btn{padding:6px 10px;font-size:.8rem}
+  nav{padding:8px 14px}
+  main{padding:14px}
+  .hero{padding:30px 20px}
+  .kitchen{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" fill="none"><polygon points="32,4 40,22 58,22 44,34 50,54 32,42 14,54 20,34 6,22 24,22" fill="#fbbf24" stroke="#fff" stroke-width="2"/><circle cx="32" cy="32" r="4" fill="#ef4444"/></svg>
+    <span>Wigilijna Przygoda</span>
+  </div>
+  <div class="controls">
+    <button class="btn" id="musicBtn" title="Muzyka">🎵 Muzyka</button>
+    <button class="btn" id="themeBtn" title="Tryb ciemny">🌙</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="home">🏠 Start</button>
+  <button data-tab="games">🎮 Gry</button>
+  <button data-tab="recipes">🍲 Przepisy</button>
+  <button data-tab="traditions">🌍 Tradycje</button>
+  <button data-tab="curiosities">💡 Ciekawostki</button>
+  <button data-tab="resources">📚 Materiały</button>
+  <button data-tab="about">ℹ️ O autorze</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="hero">
+    <div class="ornaments">
+      <svg viewBox="0 0 800 300" preserveAspectRatio="none"><circle cx="100" cy="50" r="20" fill="#fbbf24" opacity=".5"/><circle cx="700" cy="80" r="30" fill="#ef4444" opacity=".5"/><circle cx="400" cy="250" r="25" fill="#10b981" opacity=".5"/><circle cx="200" cy="200" r="15" fill="#fbbf24" opacity=".5"/><circle cx="600" cy="220" r="18" fill="#ef4444" opacity=".5"/></svg>
+    </div>
+    <h1>Wigilijna Przygoda</h1>
+    <p>Witaj w magicznej grze o tradycjach świątecznych! Poznaj zwyczaje wigilijne z Polski i świata, przygotuj stół dwunastu potraw, udekoruj choinkę i odkryj fascynujące ciekawostki historyczne.</p>
+    <button class="btn primary" onclick="showTab('games')">🎮 Rozpocznij zabawę</button>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="showTab('games')">
+      <span class="icon">🎮</span>
+      <span class="tag">Zabawa</span>
+      <h3>Gry świąteczne</h3>
+      <p>Udekoruj choinkę, przygotuj wigilijny stół, upiecz pierniki i poznaj zwyczaje w interaktywnych mini-grach.</p>
+    </div>
+    <div class="card" onclick="showTab('recipes')">
+      <span class="icon">🍲</span>
+      <span class="tag">Kulinaria</span>
+      <h3>Przepisy wigilijne</h3>
+      <p>Sprawdzone przepisy na barszcz czerwony, uszka, karpa, kutię, makowiec i wiele innych tradycyjnych potraw.</p>
+    </div>
+    <div class="card" onclick="showTab('traditions')">
+      <span class="icon">🌍</span>
+      <span class="tag">Kultura</span>
+      <h3>Tradycje świata</h3>
+      <p>Polski opłatek, szwedzka Lucia, meksykańska Posada, filipiński Parol – poznaj zwyczaje z różnych krajów.</p>
+    </div>
+    <div class="card" onclick="showTab('curiosities')">
+      <span class="icon">💡</span>
+      <span class="tag">Historia</span>
+      <h3>Ciekawostki historyczne</h3>
+      <p>Skąd pochodzi choinka? Dlaczego jemy 12 potraw? Kto wprowadził tradycję żłóbka? Odkryj korzenie zwyczajów.</p>
+    </div>
+    <div class="card" onclick="showTab('resources')">
+      <span class="icon">📚</span>
+      <span class="tag">Edukacja</span>
+      <h3>Materiały edukacyjne</h3>
+      <p>Linki do sprawdzonych źródeł: muzeów, bibliotek cyfrowych, ministerstw, fundacji i instytucji kultury.</p>
+    </div>
+    <div class="card" onclick="showTab('about')">
+      <span class="icon">✨</span>
+      <span class="tag">Autor</span>
+      <h3>O projekcie</h3>
+      <p>Poznaj twórcę gry i dowiedz się, dlaczego powstał ten projekt edukacyjny o tradycjach świątecznych.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 10px">Gry świąteczne</h1>
+  <p style="color:var(--ink-soft);margin-bottom:25px">Wybierz jedną z mini-gier i baw się dobrze!</p>
+
+  <div class="grid">
+    <div class="card" onclick="showGame('tree')">
+      <span class="icon">🎄</span>
+      <h3>Udekoruj choinkę</h3>
+      <p>Wybieraj ozdoby i dekoruj swoją wymarzoną choinkę bożonarodzeniową.</p>
+    </div>
+    <div class="card" onclick="showGame('cooking')">
+      <span class="icon">🍽️</span>
+      <h3>Stół wigilijny</h3>
+      <p>Skompletuj tradycyjne 12 potraw wigilijnych. Uważaj – nie wszystkie składniki pasują!</p>
+    </div>
+    <div class="card" onclick="showGame('memory')">
+      <span class="icon">🧠</span>
+      <h3>Pamięć świąteczna</h3>
+      <p>Znajdź pary świątecznych symboli. Ćwicz pamięć i poznawaj symbole Bożego Narodzenia.</p>
+    </div>
+    <div class="card" onclick="showGame('quiz')">
+      <span class="icon">❓</span>
+      <h3>Quiz tradycji</h3>
+      <p>Sprawdź swoją wiedzę o zwyczajach świątecznych w Polsce i na świecie.</p>
+    </div>
+  </div>
+
+  <!-- Tree Game -->
+  <div class="game-area" id="game-tree" style="display:none">
+    <h2>🎄 Udekoruj choinkę</h2>
+    <div class="score-bar">
+      <div>Ozdoby dodane: <span id="treeCount">0</span></div>
+      <button class="btn primary" onclick="clearTree()">Wyczyść</button>
+    </div>
+    <div class="tree-wrap">
+      <div class="tree-canvas" id="treeCanvas">
+        <svg class="tree-svg" viewBox="0 0 400 500" id="treeSvg">
+          <rect x="180" y="420" width="40" height="60" fill="#78350f"/>
+          <polygon points="200,50 120,180 280,180" fill="#166534"/>
+          <polygon points="200,130 100,260 300,260" fill="#15803d"/>
+          <polygon points="200,210 80,350 320,350" fill="#166534"/>
+          <polygon points="200,300 60,440 340,440" fill="#15803d"/>
+          <polygon points="200,30 210,50 190,50" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="ornaments-palette">
+        <div class="ornament-btn selected" data-orn="🔴" onclick="selectOrn(this)">🔴</div>
+        <div class="ornament-btn" data-orn="🟡" onclick="selectOrn(this)">🟡</div>
+        <div class="ornament-btn" data-orn="🔵" onclick="selectOrn(this)">🔵</div>
+        <div class="ornament-btn" data-orn="⭐" onclick="selectOrn(this)">⭐</div>
+        <div class="ornament-btn" data-orn="🎁" onclick="selectOrn(this)">🎁</div>
+        <div class="ornament-btn" data-orn="🕯️" onclick="selectOrn(this)">🕯️</div>
+        <div class="ornament-btn" data-orn="🍬" onclick="selectOrn(this)">🍬</div>
+        <div class="ornament-btn" data-orn="✨" onclick="selectOrn(this)">✨</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cooking Game -->
+  <div class="game-area" id="game-cooking" style="display:none">
+    <h2>🍽️ Skompletuj stół wigilijny</h2>
+    <p style="color:var(--ink-soft)">Tradycyjna polska Wigilia wymaga 12 postnych potraw. Wybierz tylko te właściwe!</p>
+    <div class="score-bar">
+      <div>Potrawy: <span id="cookScore">0</span>/12</div>
+      <div>Błędy: <span id="cookErrors">0</span></div>
+    </div>
+    <div class="kitchen">
+      <div>
+        <h3 style="color:var(--green)">Dostępne składniki:</h3>
+        <div class="ingredients" id="ingredients"></div>
+      </div>
+      <div>
+        <h3 style="color:var(--accent)">Twój stół:</h3>
+        <div class="pot" id="pot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Game -->
+  <div class="game-area" id="game-memory" style="display:none">
+    <h2>🧠 Pamięć świąteczna</h2>
+    <div class="score-bar">
+      <div>Ruchy: <span id="memMoves">0</span></div>
+      <div>Pary: <span id="memPairs">0</span>/8</div>
+      <button class="btn primary" onclick="initMemory()">Nowa gra</button>
+    </div>
+    <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:500px;margin:0 auto"></div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="game-area" id="game-quiz" style="display:none">
+    <h2>❓ Quiz tradycji</h2>
+    <div class="score-bar">
+      <div>Pytanie: <span id="qNum">1</span>/10</div>
+      <div>Wynik: <span id="qScore">0</span></div>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+</section>
+
+<!-- RECIPES -->
+<section id="recipes">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 10px">Przepisy wigilijne</h1>
+  <p style="color:var(--ink-soft);margin-bottom:20px">Tradycyjne polskie potrawy wigilijne – sprawdzone przepisy przekazywane z pokolenia na pokolenie.</p>
+
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="recipeSearch" placeholder="Szukaj przepisu (np. barszcz, karp, makowiec)...">
+  </div>
+
+  <div class="filters" id="recipeFilters">
+    <div class="filter-chip active" data-filter="all">Wszystkie</div>
+    <div class="filter-chip" data-filter="zupa">Zupy</div>
+    <div class="filter-chip" data-filter="ryba">Ryby</div>
+    <div class="filter-chip" data-filter="pierogi">Pierogi</div>
+    <div class="filter-chip" data-filter="kapusta">Kapusta</div>
+    <div class="filter-chip" data-filter="deser">Desery</div>
+    <div class="filter-chip" data-filter="inne">Inne</div>
+  </div>
+
+  <div id="recipesList"></div>
+</section>
+
+<!-- TRADITIONS -->
+<section id="traditions">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 10px">Tradycje świąteczne</h1>
+  <p style="color:var(--ink-soft);margin-bottom:20px">Zwyczaje bożonarodzeniowe z Polski i różnych zakątków świata.</p>
+
+  <div class="tradition-tabs">
+    <button class="active" data-region="polska">🇵🇱 Polska</button>
+    <button data-region="europa">🇪🇺 Europa</button>
+    <button data-region="swiat">🌍 Świat</button>
+  </div>
+
+  <div id="traditionsList"></div>
+</section>
+
+<!-- CURIOSITIES -->
+<section id="curiosities">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 10px">Ciekawostki historyczne</h1>
+  <p style="color:var(--ink-soft);margin-bottom:25px">Fascynujące fakty o korzeniach tradycji bożonarodzeniowych.</p>
+  <div id="curiositiesList"></div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 10px">Materiały edukacyjne</h1>
+  <p style="color:var(--ink-soft);margin-bottom:25px">Sprawdzone, oficjalne źródła wiedzy o tradycjach, kulturze i historii świąt.</p>
+
+  <h2 style="color:var(--green);margin:20px 0 15px">🏛️ Instytucje kultury i biblioteki cyfrowe</h2>
+  <div id="resourcesList"></div>
+
+  <h2 style="color:var(--green);margin:30px 0 15px">🎓 Edukacja i publikacje</h2>
+  <div id="eduResources"></div>
+
+  <h2 style="color:var(--green);margin:30px 0 15px">💬 Społeczności i fora dyskusyjne</h2>
+  <div id="communityResources"></div>
+
+  <p style="background:var(--accent2);color:#2b1d12;padding:15px;border-radius:10px;margin-top:20px;font-size:.9rem">
+    <strong>Uwaga:</strong> Wszystkie linki prowadzą do oficjalnych stron instytucji. Zawsze weryfikuj aktualność materiałów na stronach wydawców. Niektóre zasoby mogą wymagać aktualizacji – w przypadku niedostępności proszę szukać na stronach głównych wymienionych instytucji.
+  </p>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <h1 style="color:var(--accent);font-size:3rem;margin:0 0 20px">O projekcie</h1>
+
+  <div class="author-card">
+    <h2 style="color:var(--accent);margin-top:0">Autor</h2>
+    <p style="font-size:1.3rem;margin:10px 0"><strong>Damian Kita</strong></p>
+    <p style="color:var(--ink-soft);line-height:1.6">Twórca gier, programista, specjalista ds. komunikacji i wizerunku, kulturoznawca i historyk z pasją do edukacji przez zabawę.</p>
+    <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener" class="btn primary" style="margin-top:10px;text-decoration:none;display:inline-block">
+      🔗 linktr.ee/kitadamian
+    </a>
+  </div>
+
+  <div class="game-area">
+    <h2 style="color:var(--green)">🎯 Cel projektu</h2>
+    <p style="line-height:1.7">„Wigilijna Przygoda" to gra przeglądarkowa pełniąca funkcję rozrywkową, informacyjną i edukacyjną. Powstała z myślą o osobach w różnym wieku, które interesują się tradycjami świątecznymi, kuchnią wigilijną oraz ciekawostkami kulturowymi i historycznymi.</p>
+    <p style="line-height:1.7">Projekt łączy elementy zabawy (mini-gry), wiedzy (tradycje, ciekawostki) oraz praktycznych informacji (przepisy, materiały edukacyjne). Szczególny nacisk położono na wiarygodność źródeł – wszystkie materiały edukacyjne prowadzą do oficjalnych instytucji kultury, bibliotek cyfrowych, ministerstw i fundacji.</p>
+  </div>
+
+  <div class="game-area">
+    <h2 style="color:var(--green)">📋 Źródła i wiarygodność</h2>
+    <p style="line-height:1.7">Informacje zawarte w grze pochodzą z publicznie dostępnych, uznanych źródeł: publikacji etnograficznych, materiałów Narodowego Instytutu Polskiego Dziedzictwa Kulturowego za Granicą POLONIKA, zasobów cyfrowych POLONA (Biblioteka Narodowa), Culture.pl (Instytut Adama Mickiewicza), Muzeum Etnograficznych w Polsce oraz uznanych opracowań historycznych.</p>
+    <p style="line-height:1.7;color:var(--ink-soft);font-style:italic">W przypadku braku możliwości weryfikacji konkretnego faktu – autor wprost o tym informuje i nie prezentuje treści jako potwierdzonej.</p>
+  </div>
+
+  <div class="game-area">
+    <h2 style="color:var(--green)">🛠️ Technologie</h2>
+    <p>Gra została wykonana w czystym HTML, CSS i JavaScript – bez zewnętrznych frameworków. Działa w każdej nowoczesnej przeglądarce na komputerach i urządzeniach mobilnych (Android, iOS). Obsługuje tryb ciemny, muzykę w tle generowaną przez Web Audio API oraz efekty dźwiękowe.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="author-card">
+    <p style="margin:0 0 8px"><strong>Wigilijna Przygoda</strong> – gra edukacyjna o tradycjach świątecznych</p>
+    <p style="margin:0 0 10px">Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">Damian Kita</a></p>
+    <p style="margin:0;font-size:.85rem;opacity:.7">© 2026 · Wesołych Świąt!</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ SNOW ============
+(function(){
+  const snow = document.getElementById('snow');
+  const flakes = ['❄','❅','❆','✦'];
+  for(let i=0;i<40;i++){
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.fontSize = (Math.random()*15+10)+'px';
+    s.style.animationDuration = (Math.random()*10+8)+'s';
+    s.style.animationDelay = Math.random()*10+'s';
+    s.style.opacity = Math.random()*0.6+0.3;
+    snow.appendChild(s);
+  }
+})();
+
+// ============ TABS ============
+function showTab(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab===id);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  playSound('click');
+}
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click',()=>showTab(b.dataset.tab));
+});
+
+// ============ THEME ============
+const themeBtn = document.getElementById('themeBtn');
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  themeBtn.textContent = t==='dark'?'☀️':'🌙';
+  localStorage.setItem('theme',t);
+}
+themeBtn.addEventListener('click',()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  setTheme(cur==='dark'?'light':'dark');
+  playSound('click');
+});
+setTheme(localStorage.getItem('theme')||'light');
+
+// ============ AUDIO ============
+let audioCtx, musicOn=false, musicInterval;
+function initAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+}
+function playNote(freq, duration, type='sine', vol=0.1, startTime=0){
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, audioCtx.currentTime+startTime);
+  gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime+startTime+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+startTime+duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime+startTime);
+  osc.stop(audioCtx.currentTime+startTime+duration);
+}
+function playSound(type){
+  try{
+    initAudio();
+    if(type==='click'){ playNote(800,.08,'square',.05); }
+    else if(type==='success'){ playNote(523,.1,'sine',.1); playNote(659,.1,'sine',.1,.1); playNote(784,.2,'sine',.1,.2); }
+    else if(type==='error'){ playNote(200,.2,'sawtooth',.08); }
+    else if(type==='bell'){ playNote(1046,.5,'sine',.08); playNote(1568,.5,'sine',.06,.1); }
+  }catch(e){}
+}
+
+// "Jingle Bells" melody for background music
+const jingleBells = [
+  [659,.3],[659,.3],[659,.6],
+  [659,.3],[659,.3],[659,.6],
+  [659,.3],[784,.3],[523,.3],[587,.3],
+  [659,1],
+  [698,.3],[698,.3],[698,.3],[698,.3],
+  [698,.3],[659,.3],[659,.3],[659,.15],[659,.15],
+  [659,.3],[587,.3],[587,.3],[659,.3],
+  [587,.6],[784,.6]
+];
+function playMelody(){
+  let t=0;
+  jingleBells.forEach(([f,d])=>{
+    playNote(f,d*.9,'triangle',.05,t);
+    t+=d;
+  });
+  return t*1000;
+}
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.addEventListener('click',()=>{
+  initAudio();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  musicOn = !musicOn;
+  musicBtn.textContent = musicOn?'🔇 Wyłącz':'🎵 Muzyka';
+  if(musicOn){
+    const loop = ()=>{
+      if(!musicOn) return;
+      const dur = playMelody();
+      musicInterval = setTimeout(loop, dur+500);
+    };
+    loop();
+  } else {
+    clearTimeout(musicInterval);
+  }
+});
+
+// ============ TOAST ============
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============ MODAL ============
+function openModal(html){
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+document.getElementById('modal').addEventListener('click',e=>{
+  if(e.target.id==='modal') closeModal();
+});
+
+// ============ TREE GAME ============
+let currentOrn = '🔴', treeCount = 0;
+function selectOrn(el){
+  document.querySelectorAll('.ornament-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  currentOrn = el.dataset.orn;
+  playSound('click');
+}
+function showGame(id){
+  document.querySelectorAll('.game-area').forEach(g=>g.style.display='none');
+  document.getElementById('game-'+id).style.display='block';
+  if(id==='cooking') initCooking();
+  if(id==='memory') initMemory();
+  if(id==='quiz') initQuiz();
+  document.getElementById('game-'+id).scrollIntoView({behavior:'smooth'});
+  playSound('bell');
+}
+const treeCanvas = document.getElementById('treeCanvas');
+treeCanvas.addEventListener('click',e=>{
+  const rect = treeCanvas.getBoundingClientRect();
+  const x = ((e.clientX-rect.left)/rect.width)*100;
+  const y = ((e.clientY-rect.top)/rect.height)*100;
+  const svg = document.getElementById('treeSvg');
+  const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+  txt.setAttribute('x', x+'%');
+  txt.setAttribute('y', y+'%');
+  txt.setAttribute('font-size','24');
+  txt.setAttribute('text-anchor','middle');
+  txt.setAttribute('dominant-baseline','middle');
+  txt.textContent = currentOrn;
+  svg.appendChild(txt);
+  treeCount++;
+  document.getElementById('treeCount').textContent = treeCount;
+  playSound('bell');
+});
+function clearTree(){
+  const svg = document.getElementById('treeSvg');
+  svg.querySelectorAll('text').forEach(t=>t.remove());
+  treeCount = 0;
+  document.getElementById('treeCount').textContent = 0;
+}
+
+// ============ COOKING GAME ============
+const correctDishes = [
+  {name:'Barszcz czerwony', emoji:'🥣'},
+  {name:'Uszka z grzybami', emoji:'🥟'},
+  {name:'Karp smażony', emoji:'🐟'},
+  {name:'Śledź w śmietanie', emoji:'🐠'},
+  {name:'Kapusta z grochem', emoji:'🥬'},
+  {name:'Pierogi z kapustą', emoji:'🥟'},
+  {name:'Klutki (gołąbki z kaszą)', emoji:'🍚'},
+  {name:'Makowiec', emoji:'🍰'},
+  {name:'Sernik', emoji:'🧀'},
+  {name:'Kutia', emoji:'🌾'},
+  {name:'Kompot z suszu', emoji:'🍹'},
+  {name:'Piernik', emoji:'🍪'}
+];
+const wrongItems = [
+  {name:'Schabowy', emoji:'🍖'},
+  {name:'Żurek', emoji:'🥣'},
+  {name:'Bigos mięsny', emoji:'🍲'},
+  {name:'Tort', emoji:'🎂'},
+  {name:'Kurczak', emoji:'🍗'}
+];
+let cookScore=0, cookErrors=0;
+function initCooking(){
+  cookScore=0; cookErrors=0;
+  document.getElementById('cookScore').textContent=0;
+  document.getElementById('cookErrors').textContent=0;
+  document.getElementById('pot').innerHTML='';
+  const all = [...correctDishes.map(d=>({...d,correct:true})), ...wrongItems.map(d=>({...d,correct:false}))].sort(()=>Math.random()-.5);
+  const cont = document.getElementById('ingredients');
+  cont.innerHTML='';
+  all.forEach(item=>{
+    const el = document.createElement('div');
+    el.className='ingr';
+    el.innerHTML = item.emoji+'<div style="font-size:.7rem;margin-top:4px">'+item.name+'</div>';
+    el.onclick = ()=>pickDish(el,item);
+    cont.appendChild(el);
+  });
+}
+function pickDish(el,item){
+  if(el.classList.contains('correct')||el.classList.contains('wrong')) return;
+  if(item.correct){
+    el.classList.add('correct');
+    cookScore++;
+    document.getElementById('cookScore').textContent=cookScore;
+    document.getElementById('pot').innerHTML += `<div style="background:var(--bg);padding:6px 10px;border-radius:8px;font-size:.9rem">${item.emoji} ${item.name}</div>`;
+    playSound('success');
+    if(cookScore===12) toast('🎉 Brawo! Stół wigilijny gotowy!');
+  } else {
+    el.classList.add('wrong');
+    cookErrors++;
+    document.getElementById('cookErrors').textContent=cookErrors;
+    playSound('error');
+    setTimeout(()=>el.classList.remove('wrong'),500);
+  }
+}
+
+// ============ MEMORY GAME ============
+const memSymbols = ['🎄','🎅','⭐','🕯️','🎁','🔔','❄️','🕊️'];
+let memCards=[], memFlipped=[], memMatched=0, memMoves=0, memLock=false;
+function initMemory(){
+  memMatched=0; memMoves=0; memFlipped=[]; memLock=false;
+  document.getElementById('memMoves').textContent=0;
+  document.getElementById('memPairs').textContent=0;
+  memCards = [...memSymbols,...memSymbols].sort(()=>Math.random()-.5);
+  const board = document.getElementById('memoryBoard');
+  board.innerHTML='';
+  memCards.forEach((sym,i)=>{
+    const c = document.createElement('div');
+    c.style.cssText='aspect-ratio:1;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;transition:all .3s;user-select:none';
+    c.dataset.idx=i;
+    c.dataset.sym=sym;
+    c.textContent='?';
+    c.style.color='#fff';
+    c.onclick = ()=>flipCard(c);
+    board.appendChild(c);
+  });
+}
+function flipCard(c){
+  if(memLock||c.dataset.flipped==='1') return;
+  c.textContent = c.dataset.sym;
+  c.style.background = 'var(--accent2)';
+  c.dataset.flipped='1';
+  memFlipped.push(c);
+  playSound('click');
+  if(memFlipped.length===2){
+    memMoves++;
+    document.getElementById('memMoves').textContent=memMoves;
+    memLock=true;
+    if(memFlipped[0].dataset.sym===memFlipped[1].dataset.sym){
+      memMatched++;
+      document.getElementById('memPairs').textContent=memMatched;
+      memFlipped.forEach(f=>f.style.background='var(--green)');
+      memFlipped=[];
+      memLock=false;
+      playSound('success');
+      if(memMatched===8) toast('🏆 Wszystkie pary znalezione!');
+    } else {
+      setTimeout(()=>{
+        memFlipped.forEach(f=>{
+          f.textContent='?';
+          f.style.background='var(--accent)';
+          f.dataset.flipped='0';
+        });
+        memFlipped=[];
+        memLock=false;
+      },800);
+    }
+  }
+}
+
+// ============ QUIZ ============
+const quizQuestions = [
+  {q:'Ile tradycyjnych potraw powinno znaleźć się na polskim stole wigilijnym?',a:['10','11','12','13'],c:2,info:'Tradycja 12 potraw nawiązuje do 12 apostołów.'},
+  {q:'Skąd pochodzi tradycja choinki bożonarodzeniowej?',a:['Z Polski','Z Niemiec','Z Włoch','Z Francji'],c:1,info:'Tradycja choinki wywodzi się z Niemiec z XVI-XVII wieku.'},
+  {q:'Kto wprowadził tradycję żłóbka bożonarodzeniowego?',a:['Święty Mikołaj','Święty Franciszek z Asyżu','Marcin Luter','Papież Leon XIII'],c:1,info:'Św. Franciszek z Asyżu przygotował pierwszy żywy żłóbek w 1223 r. w Greccio.'},
+  {q:'Co oznacza dzielenie się opłatkiem w polskiej tradycji?',a:['Poczęstunek','Przeprosiny','Życzenia i pojednanie','Modlitwę'],c:2,info:'Dzielenie się opłatkiem to wyraz miłości, przebaczenia i składania życzeń.'},
+  {q:'Kiedy w Polsce obchodzi się Wigilię?',a:['23 grudnia','24 grudnia','25 grudnia','31 grudnia'],c:1,info:'Wigilia (Wieczerza Wigilijna) obchodzona jest 24 grudnia.'},
+  {q:'Co tradycyjnie zostawia się w Szwecji dla krasnala (tomte) w Wigilię?',a:['Wino','Mleko i ryżową kaszkę','Chleb i sól','Ciastka'],c:1,info:'Szwedzi zostawiają dla tomte mleko i ryżową kaszkę (risgrynsgröt).'},
+  {q:'Który z tych zwyczajów NIE jest polską tradycją wigilijną?',a:['Sianko pod obrusem','Puste nakrycie dla nieobecnych','Czarne oczy z oliwek','Łamanie się opłatkiem'],c:2,info:''Czarne oczy z oliwek' to fikcja – taki zwyczaj nie istnieje w polskiej tradycji.'},
+  {q:'Skąd pochodzi nazwa "Wigilia"?',a:['Od imienia świętego','Od łac. "vigilia" – czuwanie','Od staropolskiego słowa "wig"','Od nazwiska założyciela'],c:1,info:'Słowo "Wigilia" pochodzi od łacińskiego "vigilia" oznaczającego czuwanie, straż nocną.'},
+  {q:'Co symbolizuje sianko pod obrusem wigilijnym?',a:['Bogactwo','Miejsce narodzenia Jezusa w stajence','Płodność ziemi','Pamiątkę po przodkach'],c:1,info:'Sianko pod obrusem przypomina o narodzeniu Jezusa w stajence na sianie.'},
+  {q:'W którym kraju tradycją bożonarodzeniową jest Posada?',a:['Meksyk','Japonia','Egipt','Rosja'],c:0,info:'Posada to meksykańska tradycja odtwarzająca pielgrzymkę Marii i Józefa do Betlejem.'}
+];
+let qIdx=0, qScore=0;
+function initQuiz(){
+  qIdx=0; qScore=0;
+  document.getElementById('qScore').textContent=0;
+  showQuestion();
+}
+function showQuestion(){
+  if(qIdx>=quizQuestions.length){
+    document.getElementById('quizContent').innerHTML = `
+      <div style="text-align:center;padding:30px">
+        <h2 style="color:var(--accent2)">🏆 Koniec quizu!</h2>
+        <p style="font-size:1.3rem">Twój wynik: <strong>${qScore}/${quizQuestions.length}</strong></p>
+        <p style="color:var(--ink-soft)">${qScore>=8?'Wybitnie! Znasz tradycje doskonale!':qScore>=5?'Dobrze! Wciąż możesz się uczyć.': 'Warto poczytać o tradycjach!'}</p>
+        <button class="btn primary" onclick="initQuiz()">Zagraj ponownie</button>
+      </div>`;
+    return;
+  }
+  const q = quizQuestions[qIdx];
+  document.getElementById('qNum').textContent = qIdx+1;
+  document.getElementById('quizContent').innerHTML = `
+    <h3 style="color:var(--accent);font-size:1.3rem">${q.q}</h3>
+    <div style="display:grid;gap:10px;margin-top:15px">
+      ${q.a.map((a,i)=>`<button class="btn" style="text-align:left;justify-content:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--border)" onclick="answerQuiz(${i})">${a}</button>`).join('')}
+    </div>`;
+}
+function answerQuiz(i){
+  const q = quizQuestions[qIdx];
+  if(i===q.c){
+    qScore++;
+    document.getElementById('qScore').textContent=qScore;
+    playSound('success');
+    toast('✅ Poprawna odpowiedź!');
+  } else {
+    playSound('error');
+    toast('❌ Poprawna odpowiedź: '+q.a[q.c]);
+  }
+  if(q.info) setTimeout(()=>openModal(`<h3 style="color:var(--accent)">💡 Ciekawostka</h3><p style="line-height:1.6">${q.info}</p>`),500);
+  qIdx++;
+  setTimeout(showQuestion, q.info?1500:800);
+}
+
+// ============ RECIPES ============
+const recipes = [
+  {name:'Barszcz czerwony wigilijny',cat:'zupa',time:'1,5 h',serves:'6 порц.',
+   ingredients:['1 kg buraków','2 l wody','3 ząbki czosnku','1 łyżka octu','liść laurowy','ziele angielskie','sól, pieprz','1 cebla'],
+   steps:['Buraki umyj, obierz i pokrój w kostkę lub zetrzyj na tarce.','Wlej wodę do garnka, dodaj liść laurowy i ziele angielskie, zagotuj.','Dodaj buraki, gotuj na wolnym ogniu ok. 1 godziny.','Pod koniec dodaj przeciśnięty czosnek, ocet, sól i pieprz.','Podawaj z uszkami z grzybami.']},
+  {name:'Uszka z grzybami',cat:'pierogi',time:'1 h',serves:'40 szt.',
+   ingredients:['3 szklanki mąki','1 jajko','szklanka ciepłej wody','200 g suszonych grzybów','1 cebula','sól, pieprz'],
+   steps:['Przygotuj ciasto: mąka, jajko, woda, sól – zagnieć gładkie ciasto.','Grzyby namocz, ugotuj, posiekaj i podsmaż z cebulą.','Rozwałkuj ciasto cienko, wykrawaj kółka.','Na każde kółko nałóż farsz, sklej w trójkąt, a następnie złącz rogi.','Gotuj w osolonej wodzie ok. 3-4 minuty od wypłynięcia.']},
+  {name:'Karp smażony w cieście',cat:'ryba',time:'40 min',serves:'4 порц.',
+   ingredients:['1 karp (ok. 1 kg)','2 jajka','szklanka mleka','szklanka mąki','sól, pieprz','olej do smażenia','cytryna'],
+   steps:['Karpia pokrój w dzwonka, oprósz solą i pieprzem.','Przygotuj ciasto: jajka, mleko, mąka – wymieszaj na gładką masę.','Każdy kawałek karpia obtocz w cieście.','Smaż na rozgrzanym oleju na złoty kolor z obu stron.','Podawaj z ćwiartką cytryny i surówką.']},
+  {name:'Śledź w śmietanie z jabłkiem',cat:'ryba',time:'30 min + noc',serves:'6 порц.',
+   ingredients:['500 g filetów śledziowych','2 jabłka','1 cebula','200 ml śmietany 18%','łyżeczka cukru','pieprz'],
+   steps:['Śledzie pokrój w kostkę, jabłka w drobną kostkę.','Cebulę pokrój w piórka.','Wymieszaj śmietanę z cukrem i pieprzem.','Układaj warstwami: śledzie, jabłka, cebula, śmietana.','Wstaw do lodówki na kilka godzin lub na noc.']},
+  {name:'Kapusta z grochem',cat:'kapusta',time:'2 h',serves:'6 порц.',
+   ingredients:['1 kg kiszonej kapusty','2 szklanki grochu','2 cebule','2 łyżki oleju','liść laurowy','ziele angielskie','sól'],
+   steps:['Groch namocz przez noc, ugotuj do miękkości.','Kapustę odciśnij, posiekaj, ugotuj z liściem laurowym i zielem.','Cebulę pokrój w kostkę i zeszklij na oleju.','Połącz kapustę, groch i cebulę, dopraw do smaku.','Duś razem ok. 30 minut.']},
+  {name:'Pierogi z kapustą i grzybami',cat:'pierogi',time:'1,5 h',serves:'4 порц.',
+   ingredients:['3 szklanki mąki','1 jajko','szklanka wody','500 g kiszonej kapusty','100 g suszonych grzybów','2 cebule','sól, pieprz'],
+   steps:['Przygotuj ciasto jak na uszka.','Kapustę ugotuj, odciśnij i posiekaj.','Grzyby namocz, ugotuj, posiekaj i podsmaż z cebulą.','Połącz kapustę z grzybami, dopraw.','Lep pierogi i gotuj w osolonej wodce 3-4 min od wypłynięcia.']},
+  {name:'Makowiec z bakaliami',cat:'deser',time:'2 h',serves:'12 порц.',
+   ingredients:['500 g maku','3 szklanki mąki','250 ml mleka','100 g masła','200 g miodu','3 jajka','100 g rodzynek','100 g orzechów','skórka pomarańczowa'],
+   steps:['Mak zalej wrzątkiem, gotuj 30 min, odcedź, zmiel dwukrotnie.','Przygotuj ciasto drożdżowe: mąka, mleko, drożdże, cukier, jajka.','Rozwałkuj ciasto, posmaruj masą makową z bakaliami.','Zwiń roladę, ułóż na blasze, posmaruj jajkiem.','Piecz ok. 50 min w 180°C.']},
+  {name:'Kutia – tradycyjna potrawa',cat:'inne',time:'1 h + noc',serves:'6 порц.',
+   ingredients:['2 szklanki pszenicy','200 g maku','100 g miodu','100 g orzechów włoskich','rodzynki','mak'],
+   steps:['Pszenicę namocz przez noc, ugotuj do miękkości.','Mak sparz, zmiel, wymieszaj z miodem.','Połącz pszenicę z masą makową.','Dodaj posiekane orzechy i rodzynki.','Schłodź przed podaniem.']},
+  {name:'Kompot z suszu',cat:'inne',time:'1,5 h',serves:'8 порц.',
+   ingredients:['200 g suszonych jabłek','100 g suszonych śliwek','50 g suszonych gruszek','50 g suszonych moreli','1 laska cynamonu','kilka goździków','cukier lub miód','2 l wody'],
+   steps:['Owoce suszone opłucz.','Wlej wodę do garnka, dodaj owoce, cynamon i goździki.','Gotuj na wolnym ogniu ok. 1 godziny.','Dosłodź do smaku miodem lub cukrem.','Podawaj na ciepło lub na zimno.']},
+  {name:'Piernik staropolski',cat:'deser',time:'2 h + leżakowanie',serves:'12 порц.',
+   ingredients:['3 szklanki mąki','1 szklanka miodu','100 g masła','3 jajka','1 szklanka cukru','przyprawy: cynamon, goździki, imbir, kolendra','1 łyżeczka sody'],
+   steps:['Miód podgrzej z masłem i cukrem, ostudź.','Dodaj jajka, wymieszaj.','Wsyp mąkę z sodą i przyprawami, zagnieć ciasto.','Przełóż do formy, piecz ok. 50 min w 170°C.','Najlepszy po kilku dniach leżakowania.']},
+  {name:'Sernik krakowski',cat:'deser',time:'1,5 h',serves:'12 порц.',
+   ingredients:['1 kg twarogu','200 g masła','1 szklanka cukru','5 jajek','budyń waniliowy','skórka cytrynowa','rodzynki'],
+   steps:['Twaróg zmiel dwukrotnie lub zblenduj.','Masło utrzyj z cukrem na puszystą masę.','Dodawaj kolejno jajka, twaróg, budyń, skórkę.','Wylej na spód z kruchego ciasta.','Piecz ok. 60 min w 170°C.']},
+  {name:'Gołąbki z kaszą i grzybami',cat:'kapusta',time:'2 h',serves:'6 порц.',
+   ingredients:['1 główka kapusty','2 szklanki kaszy gryczanej','200 g suszonych grzybów','2 cebule','2 łyżki oleju','sos pomidorowy'],
+   steps:['Kaszę ugotuj na sypko.','Grzyby namocz, ugotuj, posiekaj i podsmaż z cebulą.','Kapustę obgotuj, oddziel liście.','Na każdy liść nałóż farsz, zawiń gołąbki.','Duś w sosie pomidorowym ok. 45 minut.']}
+];
+function renderRecipes(filter='all',search=''){
+  const list = document.getElementById('recipesList');
+  const filtered = recipes.filter(r=>{
+    const matchF = filter==='all'||r.cat===filter;
+    const matchS = !search || r.name.toLowerCase().includes(search.toLowerCase()) || r.ingredients.join(' ').toLowerCase().includes(search.toLowerCase());
+    return matchF && matchS;
+  });
+  if(filtered.length===0){
+    list.innerHTML = '<p style="text-align:center;color:var(--ink-soft);padding:30px">Nie znaleziono przepisów.</p>';
+    return;
+  }
+  list.innerHTML = filtered.map(r=>`
+    <div class="recipe">
+      <h3>${r.name}</h3>
+      <div class="meta">
+        <span>⏱️ ${r.time}</span>
+        <span>🍽️ ${r.serves}</span>
+        <span>📂 ${r.cat}</span>
+      </div>
+      <details>
+        <summary>Zobacz przepis</summary>
+        <h4 style="color:var(--green);margin:10px 0 6px">Składniki:</h4>
+        <ul>${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <h4 style="color:var(--green);margin:10px 0 6px">Przygotowanie:</h4>
+        <ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </details>
+    </div>`).join('');
+}
+document.getElementById('recipeSearch').addEventListener('input',e=>{
+  const active = document.querySelector('.filter-chip.active').dataset.filter;
+  renderRecipes(active,e.target.value);
+});
+document.querySelectorAll('.filter-chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    const search = document.getElementById('recipeSearch').value;
+    renderRecipes(c.dataset.filter,search);
+    playSound('click');
+  });
+});
+renderRecipes();
+
+// ============ TRADITIONS ============
+const traditions = {
+  polska:[
+    {country:'Polska',title:'Dzielenie się opłatkiem',desc:'Tradycja łamania się opłatkiem wigilijnym przy stole jest unikalna dla polskiej kultury. Opłatek symbolizuje jedność, przebaczenie i miłość. Każdy domownik łamie się z każdym, składając życzenia. Zwyczaj ten ma korzenie religijne i sięga XV-XVI wieku.'},
+    {country:'Polska',title:'Dwanaście potraw wigilijnych',desc:'Na polskim stole wigilijnym powinno znaleźć się 12 postnych potraw – liczba ta nawiązuje do 12 apostołów. Wśród nich: barszcz czerwony z uszkami, karp, śledzie, kapusta z grochem, pierogi, makowiec, kutia, kompot z suszu. Wszystkie potrawy są postne – bez mięsa.'},
+    {country:'Polska',title:'Sianko pod obrusem',desc:'Pod biały obrus wigilijny tradycyjnie kładzie się sianko – na pamiątkę narodzenia Jezusa Chrystusa w stajence, na sianie. Zwyczaj ten ma również znaczenie wróżbiarskie – wyciągnięte źdźbło miało przepowiadać przyszłość.'},
+    {country:'Polska',title:'Puste nakrycie dla nieznajomego',desc:'Przy wigilijnym stole zostawia się jedno puste nakrycie dla nieoczekiwanego gościa – symbolizuje ono pamięć o zmarłych oraz gotowość do przyjęcia każdego wędrowca. To wyraz gościnności i chrześcijańskiej miłości bliźniego.'},
+    {country:'Polska',title:'Pasterka – Msza św. o północy',desc:'Pasterka to uroczysta Msza Święta odprawiana o północy z 24 na 25 grudnia. Nazwa pochodzi od pasterzy, którzy jako pierwsi przybyli do żłóbka z pokłonem nowo narodzonemu Jezusowi. W Polsce tradycja Pasterki sięga średniowiecza.'},
+    {country:'Polska',title:'Kolędowanie',desc:'Polska tradycja kolędowania ma bogatą historię. Najstarsza zachowana polska kolęda „Anioł pasterzom mówi" pochodzi z 1424 roku. Polska posiada ponad 500 znanych kolęd i pastorałek – więcej niż jakikolwiek inny kraj.'},
+    {country:'Polska',title:'Szopka krakowska',desc:'Tradycja szopek bożonarodzeniowych ma w Krakowie szczególną formę – kolorowe, wielowieżowe szopki krakowskie są unikalnym zjawiskiem artystycznym. Od 2018 roku tradycja budowania szopek krakowskich znajduje się na liście niematerialnego dziedzictwa UNESCO.'}
+  ],
+  europa:[
+    {country:'Niemcy',title:'Narodziny choinki',desc:'Tradycja strojenia choinki bożonarodzeniowej wywodzi się z Niemiec z XVI-XVII wieku. Pierwsze wzmianki o drzewkach bożonarodzeniowych pochodzą z Bremy (1570). Z Niemiec zwyczaj ten rozprzestrzenił się na całą Europę i świat.'},
+    {country:'Niemcy',title:'Jarmarki bożonarodzeniowe',desc:'Niemieckie jarmarki bożonarodzeniowe (Weihnachtsmärkte) to jedna z najsłynniejszych tradycji europejskich. Najsłynniejsze odbywają się w Norymberdze, Dreźnie i Kolonii. Tradycja ta sięga XIV wieku.'},
+    {country:'Szwecja',title:'Święto Lucy (Lucia)',desc:'13 grudnia w Szwecji obchodzi się Święto Lucy (Luciadagen). Najstarsza córka w rodzinie ubiera się w białą suknię z czerwonym pasem i koronę ze świec, budząc domowników z pieśniami i przynosząc im kawę oraz specjalne bułeczki (lussekatter).'},
+    {country:'Włochy',title:'Presepe i Befana',desc:'We Włoszech to św. Franciszek z Asyżu stworzył pierwszy żywy żłódek (presepe) w 1223 r. w Greccio. 6 stycznia dzieci otrzymują prezenty od Befany – dobrej wiedźmy na miotle, która przynosi prezenty grzecznym dzieciom.'},
+    {country:'Hiszpania',title:'Trzej Królowie (Reyes Magos)',desc:'W Hiszpanii głównym dniem obdarowywania prezentami jest 6 stycznia – święło Trzech Króli. Dzieci wystawiają buty z sianem dla wielbłądów królów, a rano znajdują w nich prezenty. Organizowane są barwne parady (Cabalgata de Reyes).'},
+    {country:'Wielka Brytania',title:'Christmas Pudding i crackers',desc:'W Wielkiej Brytanii tradycyjnym deserem jest Christmas Pudding – ciemne, bogate ciasto z bakaliami, często flambrowane brandy. Przy stole pęka się christmas crackers – kolorowe tubki z niespodziankami, papierowymi koronami i żartami.'},
+    {country:'Ukraina',title:'Diduch i 12 potraw',desc:'Na Ukrainie pod obrus wkłada się siano, a w kącie izby stawia się diduch – snop zboża symbolizujący przodków i dobrobyt. Podobnie jak w Polsce, na stole powinno być 12 postnych potraw, w tym kutia (kutia), barszcz z uszkami i warenyky.'}
+  ],
+  swiat:[
+    {country:'Meksyk',title:'Las Posadas',desc:'W Meksyku od 16 do 24 grudnia obchodzi się Posadas – dziewięciodniowe odtwarzanie pielgrzymki Marii i Józefa do Betlejem. Każdego wieczoru procesja przechodzi od domu do domu, prosząc o nocleg, śpiewając tradycyjne pieśni. Wieńczą ją fiesta z piñatą.'},
+    {country:'Filipiny',title:'Parol – latarnia betlejemska',desc:'Na Filipinach symbolem Bożego Narodzenia jest Parol – kolorowa latarnia w kształcie gwiazdy betlejemskiej. Wykonuje się ją z bambusa i kolorowego papieru. Filipiny mają jeden z najdłuższych okresów świątecznego nastroju – od września („-ber months").'},
+    {country:'Japonia',title:'Boże Narodzenie po japońsku',desc:'W Japonii, gdzie chrześcijanie stanowią ok. 1% populacji, Boże Narodzenie to święto bardziej świeckie i romantyczne niż religijne. Tradycyjnym daniem jest... KFC! Zwyczaj jedzenia kurczaka z KFC w Wigilię powstał w latach 70. XX w. dzięki udanej kampanii marketingowej.'},
+    {country:'Australia',title:'Carols by Candlelight',desc:'W Australii, gdzie Boże Narodzenie przypada w środku lata, popularne są „Carols by Candlelight" – wieczorne koncerty kolęd przy świecach na świeżym powietrzu. Wiele rodzin spędza Wigilię na plaży, a Mikołaj surfingiem przybywa na desce.'},
+    {country:'Etiopia',title:'Ganna – etiopskie Boże Narodzenie',desc:'Etiopscy chrześcijanie obchodzą Boże Narodzenie (Ganna lub Leddet) 7 stycznia według kalendarza juliańskiego. Tego dnia gra się w tradycyjną grę podobną do hokeja – również nazywaną ganna. Post trwa 40 dni przed świętem.'},
+    {country:'Islandia',title:'Jólasveinar – 13 trolli',desc:'W islandzkiej tradycji zamiast jednego Mikołaja występuje 13 Jólasveinar (Bożych Chłopców) – trolli, które schodzą z gór w kolejnych 13 dniach przed Bożym Narodzeniem. Dzieci wystawiają buty w oknie – grzeczne otrzymują prezenty, niegrzeczne... zgniłego ziemniaka.'},
+    {country:'Wenezuela',title:'Dojazd do kościoła na rolkach',desc:'W Caracas, stolicy Wenezueli, istnieje niezwykła tradycja: wierni udają się na Pasterkę na rolkach! Ulice są zamykane dla ruchu samochodowego, aby umożliwić bezpieczny przejazd. To jedna z najbardziej nietypowych tradycji bożonarodzeniowych na świecie.'}
+  ]
+};
+function renderTraditions(region){
+  const list = document.getElementById('traditionsList');
+  list.innerHTML = traditions[region].map(t=>`
+    <div class="tradition-item">
+      <span class="country">${t.country}</span>
+      <h3>${t.title}</h3>
+      <p>${t.desc}</p>
+    </div>`).join('');
+}
+document.querySelectorAll('.tradition-tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tradition-tabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderTraditions(b.dataset.region);
+    playSound('click');
+  });
+});
+renderTraditions('polska');
+
+// ============ CURIOSITIES ============
+const curiosities = [
+  {title:'Najstarsza polska kolęda',text:'Najstarsza zachowana polska kolęda „Anioł pasterzom mówi" pochodzi z 1424 roku i znajduje się w zbiorach Biblioteki Narodowej. To jeden z najcenniejszych zabytków polskiej kultury religijnej.',source:'Źródło: Biblioteka Narodowa, POLONA'},
+  {title:'Choinka w Białym Domu',text:'Pierwsza choinka w Białym Domu pojawiła się dopiero w 1889 roku za prezydenturą Benjamina Harrisona. Wcześniej tradycja ta była w USA mało popularna – rozpowszechniła się dzięki królowej Wiktorii i jej niemieckiemu mężowi Albertowi.',source:'Źródło: White House Historical Association'},
+  {title:'Mikołaj – historyczny biskup',text:'Święty Mikołaj był rzeczywistą postacią historyczną – biskupem Miry (dzisiejsza Turcja), żyjącym w III/IV wieku n.e. Słynął z hojności wobec ubogich. Jego relikwie znajdują się w bazyce św. Mikołaja w Bari (Włochy).',source:'Źródło: opracowania hagiograficzne'},
+  {title:'Dlaczego Mikołaj w czerwieni?',text:'Współczesny wizerunek Mikołaja w czerwono-białym stroju spopularyzował rysunkami Haddon Sundblom dla kampanii Coca-Coli w latach 1931-1964. Choć sam strój biskupi był czerwony wcześniej, to Coca-Cola ujednoliciła jego wygląd.',source:'Źródło: Coca-Cola Archives'},
+  {title:'Polskie szopki na liście UNESCO',text:'Od 2018 roku tradycja budowania szopek krakowskich znajduje się na Reprezentatywnej Liście Niematerialnego Dziedzictwa Kulturowego UNESCO. To wyjątkowe uznanie dla polskiej sztuki ludowej.',source:'Źródło: UNESCO, Muzeum Historyczne Miasta Krakowa'},
+  {title:'Najdroższa choinka świata',text:'W 2007 roku w Zjednoczonych Emiratach Arabskich ustawiono choinkę ozdobioną prawdziwą biżuterią o wartości ponad 11 milionów dolarów. Ozdoby zawierały diamenty, perły i szafiry.',source:'Źródło: Guinness World Records'},
+  {title:'Karp na wigilijnym stole',text:'Tradycja jedzenia karpia w Wigilię została w Polsce spopularyzowana w czasach PRL, dzięki kampanii z lat 50. XX wieku. Przed wojną karp nie był typową potrawą wigilijną – częściej jadano śledzie i inne ryby.',source:'Źródło: opracowania historyczne, Instytut Pamięci Narodowej'},
+  {title:'Opłatek – tylko w Polsce?',text:'Zwyczaj dzielenia się opłatkiem wigilijnym jest niemal wyłącznie polską tradycją. W innych krajach katolickich opłatek używany jest tylko podczas liturgii. W Polsce tradycja ta rozwinęła się w XVI-XVII wieku i jest unikalnym elementem polskiej kultury.',source:'Źródło: etnografia, Muzeum Narodowe w Warszawie'},
+  {title:'Boże Narodzenie zakazane',text:'W latach 1644-1660 w Anglii pod rządami Olivera Cromwella Boże Narodzenie było oficjalnie zakazane przez purytan. W ZSRR od 1918 do 1935 roku również zakazano obchodzenia świąt religijnych, w tym Bożego Narodzenia.',source:'Źródło: opracowania historyczne'},
+  {title:'Piernikowe miasta',text:'Toruń i Norymberga słyną z pierników od średniowiecza. Toruńskie pierniki wypiekane są od XIII wieku. Norymberskie Lebkuchen mają chronione oznaczenie geograficzne w UE. W średniowieczu pierniki były tak cenne, że używano ich jako... waluty!',source:'Źródło: Muzeum Piernika w Toruniu, Stadt Nürnberg'}
+];
+document.getElementById('curiositiesList').innerHTML = curiosities.map(c=>`
+  <div class="curiosity">
+    <h3>${c.title}</h3>
+    <p>${c.text}</p>
+    <div class="source">${c.source}</div>
+  </div>`).join('');
+
+// ============ RESOURCES ============
+const resources = [
+  {icon:'🏛️',name:'POLONA – Cyfrowa Biblioteka Narodowa',desc:'Największa polska biblioteka cyfrowa z milionami zdigitalizowanych obiektów: rękopisów, starodruków, map, fotografii, w tym materiałów dotyczących tradycji świątecznych.',url:'https://polona.pl'},
+  {icon:'🎭',name:'Culture.pl – Instytut Adama Mickiewicza',desc:'Portal o polskiej kulturze z artykułami o tradycjach, sztuce, historii. Bogate materiały o polskich zwyczajach świątecznych w języku polskim i angielskim.',url:'https://culture.pl'},
+  {icon:'🏛️',name:'Narodowe Archiwum Cyfrowe',desc:'Zbiory fotografii i dokumentów z historii Polski, w tym materiały ikonograficzne dotyczące świąt Bożego Narodzenia w różnych epokach.',url:'https://audiovis.nac.gov.pl'},
+  {icon:'📚',name:'POLONIKA – Narodowy Instytut Polskiego Dziedzictwa Kulturowego za Granicą',desc:'Instytucja zajmująca się ochroną polskiego dziedzictwa kulturowego na świecie. Publikacje i materiały o polskich tradycjach.',url:'https://polonika.gov.pl'},
+  {icon:'🎓',name:'Muzeum Etnograficzne w Krakowie',desc:'Jedno z najstarszych muzeów etnograficznych w Polsce. Zbiory dotyczące kultury ludowej, w tym tradycji świątecznych z różnych regionów Polski.',url:'http://muzeum.krakow.pl'},
+  {icon:'🏛️',name:'Muzeum Narodowe w Warszawie',desc:'Zbiory sztuki i kultury polskiej, w tym obrazy i rzeźby przedstawiające sceny bożonarodzeniowe, szopki, dzieła związane z tradycją świąteczną.',url:'https://www.mnw.art.pl'},
+  {icon:'🎄',name:'NInA – Narodowe Archiwum Audiowizualne',desc:'Zbiory nagrań dźwiękowych i filmowych, w tym wywiady z etnografami, nagrania kolęd, materiały o polskich tradycjach.',url:'https://www.ninateka.pl'},
+  {icon:'📖',name:'Biblioteka Cyfrowa Federacji Bibliotek Kościelnych „Fides"',desc:'Zbiory cyfrowe dotyczące historii Kościoła, w tym materiałów o liturgii Bożego Narodzenia i tradycjach religijnych.',url:'https://fides.org.pl'}
+];
+document.getElementById('resourcesList').innerHTML = resources.map(r=>`
+  <div class="resource">
+    <div class="r-icon">${r.icon}</div>
+    <div>
+      <h3>${r.name}</h3>
+      <p>${r.desc}</p>
+      <a href="${r.url}" target="_blank" rel="noopener">Odwiedź stronę →</a>
+    </div>
+  </div>`).join('');
+
+const eduResources = [
+  {icon:'🎓',name:'Ministerstwo Kultury i Dziedzictwa Narodowego',desc:'Oficjalny portal ministerstwa z informacjami o programach ochrony dziedzictwa kulturowego, w tym tradycji niematerialnych.',url:'https://www.gov.pl/web/kultura'},
+  {icon:'📚',name:'Ministerstwo Edukacji i Nauki – materiały edukacyjne',desc:'Portal rządowy z materiałami dydaktycznymi dla szkół, w tym zasobami dotyczącymi kultury i tradycji polskich.',url:'https://www.gov.pl/web/edukacja-i-nauka'},
+  {icon:'🎨',name:'Narodowe Centrum Kultury',desc:'Instytucja zajmująca się upowszechnianiem kultury. Publikacje, programy edukacyjne, materiały o polskim dziedzictwie.',url:'https://nck.pl'},
+  {icon:'📖',name:'Instytut Badań Literackich PAN',desc:'Publikacje naukowe o literaturze i kulturze polskiej, w tym opracowania dotyczące tradycji świątecznych w literaturze.',url:'https://iblp.pan.pl'},
+  {icon:'🎭',name:'Teatr NN – brama kultury',desc:'Portal edukacyjny z bogatymi materiałami o kulturze, tradycjach i historii Polski. Wiele materiałów o zwyczajach świątecznych.',url:'http://teatrnn.pl'},
+  {icon:'📚',name:'Europeana – europejskie dziedzictwo cyfrowe',desc:'Europejska platforma dziedzictwa kulturowego z milionami obiektów z europejskich muzeów, bibliotek i archiwów. Wyszukiwanie haseł: Christmas, Boże Narodzenie.',url:'https://www.europeana.eu'}
+];
+document.getElementById('eduResources').innerHTML = eduResources.map(r=>`
+  <div class="resource">
+    <div class="r-icon">${r.icon}</div>
+    <div>
+      <h3>${r.name}</h3>
+      <p>${r.desc}</p>
+      <a href="${r.url}" target="_blank" rel="noopener">Odwiedź stronę →</a>
+    </div>
+  </div>`).join('');
+
+const communityResources = [
+  {icon:'💬',name:'Forum Etnograficzne – Polskie Towarzystwo Ludoznawcze',desc:'Społeczność naukowców i pasjonatów etnografii. Dyskusje o tradycjach ludowych, w tym świątecznych. Warto śledzić ich publikacje i konferencje.',url:'https://ptl.info.pl'},
+  {icon:'📚',name:'Grupy dyskusyjne na Facebooku o tradycjach polskich',desc:'Wiele grup poświęconych polskim tradycjom, kuchni regionalnej, zwyczajem świątecznym. Warto szukać grup: „Tradycje polskie", „Kuchnia staropolska", „Polskie zwyczaje".',url:'https://www.facebook.com/search/groups/?q=tradycje+polskie'},
+  {icon:'🎄',name:'Forum Kulinarnie – przepisy świąteczne',desc:'Społeczności kulinarne, w których użytkownicy wymieniają się sprawdzonymi przepisami wigilijnymi. Popularne portale: gotujmy.pl, mojewypieki.com, kucharń.am.',url:'https://www.gotujmy.pl'},
+  {icon:'🏛️',name:'Forum Muzeów Etnograficznych w Polsce',desc:'Wiele muzeów etnograficznych w Polsce prowadzi strony i grupy dyskusyjne, organizuje wykłady online i warsztaty dotyczące tradycji.',url:'https://www.muzeum.krakow.pl'},
+  {icon:'🌍',name:'Międzynarodowa Sieć Folklore Organizations',desc:'Organizacje międzynarodowe zajmujące się folklorem, m.in. International Society for Folk Narrative Research. Publikacje naukowe o tradycjach świątecznych na świecie.',url:'https://www.isfnr.org'},
+  {icon:'🎓',name:'Otwarte zasoby edukacyjne – Open Education',desc:'Platformy z darmowymi materiałami edukacyjnymi o kulturze i historii. Warto szukać kursów na: Coursera, edX, Khan Academy (wiele darmowych kursów o historii kultury).',url:'https://www.coursera.org'}
+];
+document.getElementById('communityResources').innerHTML = communityResources.map(r=>`
+  <div class="resource">
+    <div class="r-icon">${r.icon}</div>
+    <div>
+      <h3>${r.name}</h3>
+      <p>${r.desc}</p>
+      <a href="${r.url}" target="_blank" rel="noopener">Odwiedź →</a>
+    </div>
+  </div>`).join('');
+
+// Init audio on first interaction
+document.body.addEventListener('click',()=>{
+  initAudio();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+},{once:true});
+</script>
+</body>
+</html>
